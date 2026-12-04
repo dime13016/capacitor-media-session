@@ -195,6 +195,11 @@ public class MediaSessionService extends Service {
     }
 
     public void destroy() {
+        if (mediaSession != null) {
+            mediaSession.setActive(false);
+            mediaSession.release();
+            mediaSession = null;
+        }
         stopForeground(true);
         stopSelf();
         MediaSessionPlugin.setForegroundServiceStarted(false);
@@ -268,6 +273,9 @@ public class MediaSessionService extends Service {
 
     @SuppressLint("RestrictedApi")
     public synchronized void update() {
+        if (mediaSession == null) {
+            return;
+        }
         if (possibleActionsUpdate) {
             if (notificationBuilder != null) {
                 notificationBuilder.mActions.clear();
